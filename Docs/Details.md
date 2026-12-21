@@ -650,32 +650,39 @@
         v1 defines no numeric k6 thresholds and no numeric pass/fail gate
         k6 records throughput, p95 and p99 latency, error rate, and environment details
 
+## Resolved Decisions (M0.1)
+
+    Scope and Workspace
+        v1 is a single workspace per deployment with one flag namespace per deployment; there are no users, teams, projects, environments, or multi-tenant ownership
+        Flags are boolean enabled/disabled only; multi-variant flags are not part of v1
+
+    API and Evaluation Contract
+        The routes, camelCase JSON field names, offset-based pagination envelope, unified error envelope, and six reason codes defined in this document are confirmed for v1
+        The only v1 operators are equals, not_equals, in, and not_in
+        The evaluation context is a flat map of strings; nested objects, numbers, booleans, and arrays are not supported
+        A rule with an empty conditions array is a catch-all rule
+        An archived flag returns enabled false with reason FLAG_ARCHIVED
+        Management API keys and Evaluation API keys remain strictly separated; a valid key used on the wrong route group returns 403 forbidden_key_type
+        defaultValue is always a boolean
+        Every evaluation must provide a userId
+        Rollout bucketing uses the documented SHA-256 and BigInt formula: SHA-256 over flagKey + ":" + userId, the first 8 digest bytes as an unsigned big-endian integer, mapped to a 0–9999 bucket; eligible users are On when bucket < rolloutPercentage * 100
+        Callers cannot provide a fallback value; if no flag definition can be loaded at all, the API returns 503 service_unavailable
+
+    API Keys and Flag Keys
+        Management API keys use ffm_<base64url(32 random bytes)> and Evaluation API keys use ffe_<base64url(32 random bytes)>
+        Only a SHA-256 hash of each API key is stored; plaintext is shown once
+        Flag keys are immutable after creation and permanently reserved across active and archived flags
+
 ## Open Questions
 
     Scope and Roles
-        Is v1 a single workspace per deployment, or are users, teams, multi-tenant ownership, or workspaces needed?
-        Are projects or environments (for example, development, staging, production) needed, or is one flag namespace per deployment correct?
-        Are boolean flags sufficient for v1, or are multi-variant flags required?
         Does v2 include API key management in the dashboard, or does key administration stay outside the dashboard as planned?
         What are the rate limits for Management and Evaluation API requests?
-        What are the maximum request body sizes and context attribute limits that should be enforced and documented?
+        What is the maximum request body size that should be enforced and documented?
         Should the Evaluation API support batch evaluation, and are client SDKs planned after v1?
 
     API and Evaluation Contract
-        Confirm the routes, camelCase field names, pagination envelope, and reason codes defined in this draft
-        Are equals, not_equals, in, and not_in the right v1 operators, or are numeric, date, prefix, or contains operators needed?
-        Should the context remain a flat map of strings, or should nested objects, numbers, booleans, and arrays be supported?
-        Is an empty conditions array as a catch-all rule acceptable, or should catch-all be a separate rule type?
-        Should an archived flag return Off with FLAG_ARCHIVED, return its defaultValue with DEFAULT, or behave as FLAG_NOT_FOUND?
         Is an unarchive route needed after v1?
-        Should a Management API key be allowed to call POST /api/v1/evaluate, or is the strict 403 separation final?
-        Confirm that defaultValue is always boolean for v1
-
-    Rollout and Fallback
-        Confirm the SHA-256 bucket formula, the 10,000-bucket precision, and the flagKey + ":" + userId input format
-        Must every evaluation provide userId, or should flags without rollout requirements be evaluable without one?
-        Is returning 503 service_unavailable acceptable when no flag definition can be loaded and defaultValue is therefore unknown?
-        Should the Evaluation API accept a caller-supplied fallback for the total-outage case?
         How should invalid or corrupted stored flag configuration be reported to operators beyond logs?
 
     Cache, Persistence, and Audit
@@ -684,7 +691,6 @@
         What should happen after a Pub/Sub publish failure if the connection never drops, and how should reconciliation be triggered?
         How long should audit entries be retained, and should API key issuance and revocation be added to the audit log?
         Should flag archival be reversible in a later version, and how long must archived flags be retained?
-        Can an archived flag key ever be reused, or is permanent reservation final?
 
     Security
         What are the TLS and deployment requirements for production?
