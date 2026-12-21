@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ApiKeyType {
+  management
+  evaluation
+}
+
+enum RuleOperator {
+  equals
+  not_equals
+  in
+  not_in
+}
+
+enum AuditAction {
+  created
+  updated
+  archived
+}
+
+model Flag {
+  id                String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key               String          @unique @db.VarChar(64)
+  name              String?         @db.VarChar(120)
+  description       String?         @db.VarChar(500)
+  defaultValue      Boolean
+  rolloutPercentage Int             @default(0)
+  archivedAt        DateTime?       @db.Timestamptz(3)
+  createdAt         DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime        @updatedAt @db.Timestamptz(3)
+  rules             TargetingRule[]
+  auditLogs         AuditLog[]
+
+  @@index([updatedAt(sort: Desc), id(sort: Desc)])
+  @@map("flags")
+}
+
+model TargetingRule {
+  id         String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  flagId     String          @db.Uuid
+  position   Int
+  flag       Flag            @relation(fields: [flagId], references: [id], onDelete: Cascade)
+  conditions RuleCondition[]
+
+  @@unique([flagId, position])
+  @@map("targeting_rules")
+}
+
+model RuleCondition {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ruleId    String        @db.Uuid
+  position  Int
+  attribute String        @db.VarChar(64)
+  operator  RuleOperator
+  values    String[]
+  rule      TargetingRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+
+  @@unique([ruleId, position])
+  @@map("rule_conditions")
+}
+
+model ApiKey {
+  id        String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type      ApiKeyType
+  name      String?
+  keyHash   String     @unique @db.Char(64)
+  createdAt DateTime   @default(now()) @db.Timestamptz(3)
+  revokedAt DateTime?  @db.Timestamptz(3)
+  auditLogs AuditLog[]
+
+  @@map("api_keys")
+}
+
+model AuditLog {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  flagId        String      @db.Uuid
+  flagKey       String      @db.VarChar(64)
+  actorApiKeyId String      @db.Uuid
+  actorName     String?
+  action        AuditAction
+  changes       Json
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+  flag          Flag        @relation(fields: [flagId], references: [id], onDelete: Restrict)
+  actor         ApiKey      @relation(fields: [actorApiKeyId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
+  @@map("audit_logs")
+}

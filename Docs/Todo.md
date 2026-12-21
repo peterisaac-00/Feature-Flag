@@ -90,3 +90,16 @@ Work completed:
 - Added `Infra/.env.example` with `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT`, `REDIS_PORT`, `DATABASE_URL`, and `REDIS_URL` matching the Compose services; the backend values can be copied into `Backend/.env`, which the backend scripts load.
 - All infrastructure files live under `Infra/` (`docker-compose.yml` and `.env.example`); no compose or example env files remain outside it.
 - Verified local stack from a clean state: `docker compose up -d --wait` in `Infra/` created both volumes and both containers reported healthy; PostgreSQL answered `select version()` with 16.16 and Redis answered `PONG`; host ports 5433 and 6380 accepted connections; a Redis key and a PostgreSQL row survived `docker compose restart`; test data was removed afterwards. The local stack is left running.
+
+## M1.2 — Schema and migration ✅
+
+Status: Completed
+
+Work completed:
+- Added `Backend/prisma.config.ts` and `Backend/prisma/schema.prisma` with Prisma models `Flag`, `TargetingRule`, `RuleCondition`, `ApiKey`, and `AuditLog` mapped to snake_case tables, plus enums for API key type, rule operator, and audit action.
+- Used UUID primary keys (`UUID DEFAULT gen_random_uuid()`), `TIMESTAMPTZ(3)` timestamps, ordered child rows with unique `(flagId, position)` / `(ruleId, position)` constraints, and foreign keys to flags, rules, and acting API keys.
+- Kept flag keys globally unique across active and archived flags, rollout percentages constrained by `flags_rolloutPercentage_check` to 0–100, and the list-order indexes `flags_updatedAt_id_idx` and `audit_logs_createdAt_id_idx` on the documented descending columns.
+- Added the initial migration `Backend/prisma/migrations/20261221184109_init/migration.sql` with the check constraint included and `migration_lock.toml`.
+- Added integration tests in `Backend/test/schema.integration.test.ts` (with a temporary-database helper in `Backend/test/helpers/test-database.ts`) covering a clean `prisma migrate deploy`, UUID defaults, rule/condition relations and cascades, foreign-key violations, unique positions and hashes, archived flag key uniqueness, the rollout check constraint, enum enforcement, audit actor/flag links and delete restrictions, and the required indexes.
+- Applied the migration to the local `feature_flag` database with `npm run migrate`; `prisma migrate status` reports the schema up to date.
+- Verified `npm test` (9 tests passing) and `npx tsc --noEmit -p tsconfig.json`. `npm run build` still has no `src/` inputs until the API skeleton arrives in M1.4.
