@@ -1,6 +1,6 @@
 # Todo
 
-## M0.1 — Confirm v1 contract for M1
+## M0.1 — Confirm v1 contract for M1 ✅
 
 Status: Completed
 
@@ -26,7 +26,7 @@ Remaining open questions in `Docs/Details.md` (non-blocking for M1, recorded as 
 - Production TLS details, API key rotation/expiration, additional key scopes, provisioning CLI bootstrap security, CORS, sensitive-attribute logging.
 - Performance targets/load profile, Docker resource limits, alerting/monitoring, and v2 dashboard design approval questions.
 
-## M0.2 — Record stage ownership for unresolved questions
+## M0.2 — Record stage ownership for unresolved questions ✅
 
 Status: Completed
 
@@ -49,7 +49,7 @@ Still open and not decided in M0.2:
 - [ ] Rate limiting (deferred from v1).
 - [ ] All other Open Questions in `Docs/Details.md` (as needed; never assumed).
 
-## M0.3 — Lock stack and scripts
+## M0.3 — Lock stack and scripts ✅
 
 Status: Completed
 
@@ -79,3 +79,14 @@ Locked scripts (`Backend/package.json`):
 
 Known toolchain note:
 - `npm audit` reports 3 high advisories in the Prisma 7 CLI dependency chain (`prisma@7.10.1` -> `@prisma/config@7.10.1` -> `effect@3.20.0`, GHSA-7589-6fvf-x4pw). The only npm-proposed fix downgrades to Prisma 6.12.0, which violates the locked Prisma 7 stack, so it was not applied. Revisit when Prisma 7.10.x ships a patched dependency.
+
+## M1.1 — Local infrastructure ✅
+
+Status: Completed
+
+Work completed:
+- Added `Infra/docker-compose.yml` with `postgres:16.16-alpine` and `redis:7.4.12-alpine` (pinned patches of PostgreSQL 16 and Redis 7), named volumes `postgres-data` and `redis-data`, healthchecks (`pg_isready`, `redis-cli ping`), and `restart: unless-stopped`. Compose project name is `feature-flag`.
+- Bound both local services to loopback only: PostgreSQL on `127.0.0.1:5433` and Redis on `127.0.0.1:6380`, per owner decision to avoid the ports held by the local `webhook-delivery-system` stack. Redis runs with `--appendonly yes` so the named volume holds its data.
+- Added `Infra/.env.example` with `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT`, `REDIS_PORT`, `DATABASE_URL`, and `REDIS_URL` matching the Compose services; the backend values can be copied into `Backend/.env`, which the backend scripts load.
+- All infrastructure files live under `Infra/` (`docker-compose.yml` and `.env.example`); no compose or example env files remain outside it.
+- Verified local stack from a clean state: `docker compose up -d --wait` in `Infra/` created both volumes and both containers reported healthy; PostgreSQL answered `select version()` with 16.16 and Redis answered `PONG`; host ports 5433 and 6380 accepted connections; a Redis key and a PostgreSQL row survived `docker compose restart`; test data was removed afterwards. The local stack is left running.
