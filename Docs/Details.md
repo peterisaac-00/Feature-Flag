@@ -675,42 +675,50 @@
 
 ## Open Questions
 
+    Stage Ownership (M0.2 — table accepted; every question below remains open)
+        The "Open Questions and Stage Ownership" table in Docs/Phase.md is accepted; recording ownership below does not answer any question or make it a decision
+        Cache update message version numbers or sequence checks for out-of-order updates -> M4 — Cache & Invalidation (M4.1); decide with the owner and record in the Cache sections of Docs/Details.md before Pub/Sub update application is implemented
+        Pub/Sub publish failure while the connection stays up, and how reconciliation is triggered -> M4 — Cache & Invalidation (M4.1, M4.6); decide with the owner, record in the Cache sections of Docs/Details.md, and prove convergence with a test before the cache is done
+        Maximum request body size -> M5 — Security and Operational Hardening (M5.1); confirm with the owner and enforce, or record an explicit deferral
+        Rate limiting -> Deferred from v1; stays open and no v1 milestone adds it
+        All other questions below -> As needed; never assumed. Only questions blocking the current milestone are settled at that point with the owner; all others stay open and are asked before related implementation starts
+
     Scope and Roles
-        Does v2 include API key management in the dashboard, or does key administration stay outside the dashboard as planned?
-        What are the rate limits for Management and Evaluation API requests?
-        What is the maximum request body size that should be enforced and documented?
-        Should the Evaluation API support batch evaluation, and are client SDKs planned after v1?
+        Does v2 include API key management in the dashboard, or does key administration stay outside the dashboard as planned? [Open — as needed; never assumed]
+        What are the rate limits for Management and Evaluation API requests? [Open — deferred from v1]
+        What is the maximum request body size that should be enforced and documented? [Open — M5.1]
+        Should the Evaluation API support batch evaluation, and are client SDKs planned after v1? [Open — as needed; never assumed]
 
     API and Evaluation Contract
-        Is an unarchive route needed after v1?
-        How should invalid or corrupted stored flag configuration be reported to operators beyond logs?
+        Is an unarchive route needed after v1? [Open — as needed; never assumed]
+        How should invalid or corrupted stored flag configuration be reported to operators beyond logs? [Open — as needed; never assumed]
 
     Cache, Persistence, and Audit
-        Confirm the cache topology: in-process cache on every instance plus Redis shared cache, with PostgreSQL as source of truth
-        Do cache update messages need version numbers or sequence checks to reject out-of-order updates?
-        What should happen after a Pub/Sub publish failure if the connection never drops, and how should reconciliation be triggered?
-        How long should audit entries be retained, and should API key issuance and revocation be added to the audit log?
-        Should flag archival be reversible in a later version, and how long must archived flags be retained?
+        Confirm the cache topology: in-process cache on every instance plus Redis shared cache, with PostgreSQL as source of truth [Open — as needed; never assumed]
+        Do cache update messages need version numbers or sequence checks to reject out-of-order updates? [Open — M4.1]
+        What should happen after a Pub/Sub publish failure if the connection never drops, and how should reconciliation be triggered? [Open — M4.1, M4.6]
+        How long should audit entries be retained, and should API key issuance and revocation be added to the audit log? [Open — as needed; never assumed]
+        Should flag archival be reversible in a later version, and how long must archived flags be retained? [Open — as needed; never assumed]
 
     Security
-        What are the TLS and deployment requirements for production?
-        Is API key rotation or expiration required in v1 beyond issue-new-and-revoke-old?
-        Are additional key scopes needed beyond Management and Evaluation?
-        Should the first Management API key be created by npm run provision only, and is operator access to that CLI sufficient bootstrap security?
-        What CORS policy is needed when the v2 dashboard is deployed on a different origin?
-        Which context attributes are considered sensitive, and should any request or audit logging be restricted further?
+        What are the TLS and deployment requirements for production? [Open — as needed; never assumed]
+        Is API key rotation or expiration required in v1 beyond issue-new-and-revoke-old? [Open — as needed; never assumed]
+        Are additional key scopes needed beyond Management and Evaluation? [Open — as needed; never assumed]
+        Should the first Management API key be created by npm run provision only, and is operator access to that CLI sufficient bootstrap security? [Open — as needed; never assumed]
+        What CORS policy is needed when the v2 dashboard is deployed on a different origin? [Open — as needed; never assumed]
+        Which context attributes are considered sensitive, and should any request or audit logging be restricted further? [Open — as needed; never assumed]
 
     Performance and Operations
-        What numeric latency, throughput, and error-rate targets should the Evaluation API meet?
-        What load profile and maximum concurrency should k6 exercise?
-        What CPU and memory limits apply to the Docker environment?
-        What alerting and monitoring are required for Pub/Sub disconnects, fallback decisions, and storage failures?
+        What numeric latency, throughput, and error-rate targets should the Evaluation API meet? [Open — as needed; never assumed]
+        What load profile and maximum concurrency should k6 exercise? [Open — as needed; never assumed]
+        What CPU and memory limits apply to the Docker environment? [Open — as needed; never assumed]
+        What alerting and monitoring are required for Pub/Sub disconnects, fallback decisions, and storage failures? [Open — as needed; never assumed]
 
     v2 Dashboard
-        Does the owner approve the "Release Switchboard" direction, palette, typography, screens, and F0 technical decisions below?
-        Should the dashboard's Playground and flag preview require a separate Evaluation API Key as planned, or should a management-authenticated preview route exist?
-        Should API key management be added to the v2 dashboard later?
-        Should archived flags be visible in the Flags list by default, only behind the Archived filter, or in a separate view?
+        Does the owner approve the "Release Switchboard" direction, palette, typography, screens, and F0 technical decisions below? [Open — as needed; never assumed]
+        Should the dashboard's Playground and flag preview require a separate Evaluation API Key as planned, or should a management-authenticated preview route exist? [Open — as needed; never assumed]
+        Should API key management be added to the v2 dashboard later? [Open — as needed; never assumed]
+        Should archived flags be visible in the Flags list by default, only behind the Archived filter, or in a separate view? [Open — as needed; never assumed]
 
 ## Rules
 
