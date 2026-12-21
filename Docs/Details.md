@@ -675,8 +675,8 @@
 
 ## Open Questions
 
-    Stage Ownership (M0.2 — table accepted; every question below remains open)
-        The "Open Questions and Stage Ownership" table in Docs/Phase.md is accepted; recording ownership below does not answer any question or make it a decision
+    Stage Ownership (M0.2 — accepted; every question below remains open)
+        Stage ownership was accepted in M0.2 and is recorded here; ownership does not answer any question or make it a decision
         Cache update message version numbers or sequence checks for out-of-order updates -> M4 — Cache & Invalidation (M4.1); decide with the owner and record in the Cache sections of Docs/Details.md before Pub/Sub update application is implemented
         Pub/Sub publish failure while the connection stays up, and how reconciliation is triggered -> M4 — Cache & Invalidation (M4.1, M4.6); decide with the owner, record in the Cache sections of Docs/Details.md, and prove convergence with a test before the cache is done
         Maximum request body size -> M5 — Security and Operational Hardening (M5.1); confirm with the owner and enforce, or record an explicit deferral

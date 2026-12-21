@@ -1,0 +1,37 @@
+{
+  "name": "feature-flag-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Backend v1 for the Feature Flag System: flag management, deterministic evaluation, and audit log.",
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25",
+    "npm": ">=11"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/server.ts",
+    "start": "node --env-file-if-exists=.env dist/server.js",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "migrate": "prisma migrate deploy",
+    "provision": "node --env-file-if-exists=.env src/cli/provision.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "express": "5.3.0",
+    "ioredis": "6.2.0",
+    "pino": "10.4.0",
+    "pino-http": "11.0.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.5",
+    "@types/supertest": "7.2.1",
+    "prisma": "7.10.1",
+    "supertest": "7.3.2",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

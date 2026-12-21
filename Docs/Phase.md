@@ -33,10 +33,10 @@ This plan is organized as vertical slices, not layers. Each milestone ends with 
 | # | Task | Detail | Done when |
 |---|------|--------|-----------|
 | M0.1 | Confirm v1 contract for M1 | Walk the Open Questions in `Docs/Details.md` that block M1–M2 (routes, camelCase field names, error envelope, key formats, flag key rules, `defaultValue` behavior) with the owner. Record only confirmed answers; leave everything else open. | Every decision needed for M1 is resolved in `Docs/Details.md`; no blocking question remains. |
-| M0.2 | Record stage ownership for unresolved questions | Confirm the "Open Questions and Stage Ownership" table below: cache update ordering and version numbers go to M4; Pub/Sub publish failure without disconnect goes to M4; request body size limits go to M5; rate limiting stays deferred. Do not answer them now. | Table is accepted; no unresolved question is silently treated as decided. |
+| M0.2 | Record stage ownership for unresolved questions | Confirm the stage ownership for unresolved questions recorded in `Docs/Details.md`: cache update ordering and version numbers go to M4; Pub/Sub publish failure without disconnect goes to M4; request body size limits go to M5; rate limiting stays deferred. Do not answer them now. | Stage ownership is accepted and recorded in `Docs/Details.md`; no unresolved question is silently treated as decided. |
 | M0.3 | Lock stack and scripts | Node.js 24 LTS + TypeScript 7 strict, Express 5, PostgreSQL 16 + Prisma 7, Redis 7 + ioredis, Zod 4, Pino + pino-http, Vitest + Supertest against real PostgreSQL and Redis, k6, Docker Compose. List `dev`, `start`, `build`, `test`, `migrate`, and `provision` scripts. | Versions and commands are recorded in `Docs/Architecture.md` and the backend `package.json` once scaffolded. |
 
-**Demo:** walk through `Docs/Details.md`, `Docs/Architecture.md`, and the unresolved-questions table once.
+**Demo:** walk through `Docs/Details.md` and `Docs/Architecture.md` once.
 **Exit:** owner signs off; no decision blocking M1 remains open.
 
 ## M1 — Functional Skeleton
@@ -96,7 +96,7 @@ This plan is organized as vertical slices, not layers. Each milestone ends with 
 ## M4 — Cache & Invalidation
 
 **Goal:** serve evaluations from fast in-memory cache while every instance stays consistent with PostgreSQL, and resolve the cache-consistency open questions with decisions and tests.
-**Docs:** Details §3 (Flag Cache and Invalidation), §4 (Cache Consistency), §5, §8–§9, §11; Architecture §1 (Cache), §3, §6; Open Questions and Stage Ownership in this plan
+**Docs:** Details §3 (Flag Cache and Invalidation), §4 (Cache Consistency), §5, §8–§9, §11, Open Questions (Stage Ownership); Architecture §1 (Cache), §3, §6
 
 | # | Task | Detail | Done when |
 |---|------|--------|-----------|
@@ -137,18 +137,6 @@ This plan is organized as vertical slices, not layers. Each milestone ends with 
 | M6.5 | Acceptance audit | Walk Details §11 criterion by criterion, confirm v1 scope, and record pass/fail evidence and residual gaps honestly in `Docs/acceptance-audit.md`. | Every §11 criterion has pass/fail evidence; out-of-scope v2 items are listed as out of scope, not as failures. |
 
 **Demo:** live API link with an example evaluation call, k6 metrics, and the README walkthrough.
-
-## Open Questions and Stage Ownership
-
-Unresolved questions from `Docs/Details.md` are not decided by this plan. They are resolved at the stage shown, in collaboration with the owner, or remain deferred.
-
-| Open question | Handling | Stage |
-|---------------|----------|-------|
-| Do cache update messages need version numbers or sequence checks to reject out-of-order updates? | Decide before implementing Pub/Sub update application; record the decision in `Docs/Details.md`. | M4 — Cache & Invalidation (M4.1) |
-| What happens when a Pub/Sub publish fails while the connection stays up (some instances keep old configuration with no reconnect)? | Must be decided and tested. Reconcile the latest-saved-configuration guarantee with the allowed publish failure without rollback; record the chosen mechanism in `Docs/Details.md` and prove convergence with a test. | M4 — Cache & Invalidation (M4.1, M4.6) |
-| What request body size limit should be enforced? | Confirm with owner and enforce at API hardening, or record an explicit deferral. | M5 — Security and Operational Hardening (M5.1) |
-| Rate limiting | `Docs/Details.md` states rate limiting is not implemented in v1. Keep it deferred; no v1 milestone adds it. | Deferred from v1 |
-| Other Open Questions in `Docs/Details.md` (scope, API contract, rollout/fallback confirmations, retention, operations, etc.) | Only those blocking the current milestone are settled at that point; the rest stay open and are asked before related implementation starts. | As needed; never assumed |
 
 ## Deferred from v1
 

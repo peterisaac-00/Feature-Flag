@@ -31,8 +31,7 @@ Remaining open questions in `Docs/Details.md` (non-blocking for M1, recorded as 
 Status: Completed
 
 Work completed:
-- Reviewed the "Open Questions and Stage Ownership" table in `Docs/Phase.md` against the unresolved questions in `Docs/Details.md`; the table is accepted as written.
-- Recorded the accepted stage ownership in `Docs/Details.md` under `## Open Questions` and tagged every remaining question as open with its stage handling.
+- Reviewed the unresolved questions in `Docs/Details.md`, recorded the accepted stage ownership there under `## Open Questions`, and tagged every remaining question as open with its stage handling; the duplicate Open Questions list was removed from `Docs/Phase.md` so `Docs/Details.md` is the single source.
 - Left the cache versioning/ordering, Pub/Sub publish-failure, request body size, rate limiting, and all other open questions unanswered; none was removed or treated as decided.
 - Kept the existing v1 scope and M1 contract unchanged; no implementation decision was made beyond stage ownership.
 
@@ -49,3 +48,34 @@ Still open and not decided in M0.2:
 - [ ] Maximum request body size (M5.1).
 - [ ] Rate limiting (deferred from v1).
 - [ ] All other Open Questions in `Docs/Details.md` (as needed; never assumed).
+
+## M0.3 — Lock stack and scripts
+
+Status: Completed
+
+Work completed:
+- Scaffolded the `Backend/` toolchain: `Backend/package.json`, `Backend/package-lock.json`, `Backend/tsconfig.json` (TypeScript 7 strict), `Backend/tsconfig.build.json`, and `Backend/.gitignore`.
+- Pinned exact backend npm versions in `Backend/package.json` and generated the lockfile with `npm install`.
+- Recorded the locked versions and all six required commands in `Docs/Architecture.md` under `### Locked backend stack and scripts (M0.3)`.
+- Verified the toolchain locally with Node.js v24.16.0 and npm 11.13.0: TypeScript 7.1.2, Vitest 5.1.2, and Prisma 7.10.1 respond correctly; a temporary smoke module confirmed Node 24 direct TypeScript execution and TypeScript 7 emission to `dist/` with `.ts` imports rewritten to `.js` (smoke artifacts removed).
+- Left application source, schema, migrations, Docker Compose, and API routes to their assigned milestones; no M1 behavior was implemented in M0.3.
+
+Locked stack:
+- [x] Node.js 24 LTS (`engines.node`: `>=24 <25`; local toolchain v24.16.0) and npm 11.13.0.
+- [x] TypeScript 7.1.2 strict (`tsconfig.json` + `tsconfig.build.json`) targeting ES2024 with NodeNext modules.
+- [x] Express 5.3.0, Zod 4.6.7, ioredis 6.2.0, pino 10.4.0, pino-http 11.0.0.
+- [x] Prisma 7.10.1 (`prisma`, `@prisma/client`, and `@prisma/adapter-pg`).
+- [x] Vitest 5.1.2 and Supertest 7.3.2, plus `@types/node` 24.19.5, `@types/express` 5.0.6, and `@types/supertest` 7.2.1.
+- [x] PostgreSQL 16 and Redis 7 services (image tags to be pinned in Docker Compose in M1.1); Docker Compose v5.3.1 locally.
+- [x] k6 v2.4.0 recorded for the M6.2 load test (installed separately from npm).
+
+Locked scripts (`Backend/package.json`):
+- [x] `dev`: `node --watch --env-file-if-exists=.env src/server.ts`
+- [x] `start`: `node --env-file-if-exists=.env dist/server.js`
+- [x] `build`: `tsc -p tsconfig.build.json`
+- [x] `test`: `vitest run`
+- [x] `migrate`: `prisma migrate deploy`
+- [x] `provision`: `node --env-file-if-exists=.env src/cli/provision.ts`
+
+Known toolchain note:
+- `npm audit` reports 3 high advisories in the Prisma 7 CLI dependency chain (`prisma@7.10.1` -> `@prisma/config@7.10.1` -> `effect@3.20.0`, GHSA-7589-6fvf-x4pw). The only npm-proposed fix downgrades to Prisma 6.12.0, which violates the locked Prisma 7 stack, so it was not applied. Revisit when Prisma 7.10.x ships a patched dependency.

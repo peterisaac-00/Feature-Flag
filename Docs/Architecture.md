@@ -31,6 +31,23 @@ This document records the languages, tools, database design, API routes, evaluat
     prisma
     k6
 
+### Locked backend stack and scripts (M0.3)
+
+    Backend versions (pinned in Backend/package.json and Backend/package-lock.json)
+        Node.js 24 LTS (engines.node >=24 <25), npm 11, TypeScript 7.1.2 strict (Backend/tsconfig.json, Backend/tsconfig.build.json)
+        express 5.3.0, zod 4.6.7, ioredis 6.2.0, pino 10.4.0, pino-http 11.0.0
+        prisma 7.10.1, @prisma/client 7.10.1, @prisma/adapter-pg 7.10.1
+        vitest 5.1.2, supertest 7.3.2, @types/node 24.19.5, @types/express 5.0.6, @types/supertest 7.2.1
+        PostgreSQL 16, Redis 7, k6 v2.4.0, Docker Compose v5.3.1
+
+    Backend scripts (run from Backend/)
+        npm run dev       -> node --watch --env-file-if-exists=.env src/server.ts
+        npm run start     -> node --env-file-if-exists=.env dist/server.js
+        npm run build     -> tsc -p tsconfig.build.json
+        npm test          -> vitest run
+        npm run migrate   -> prisma migrate deploy
+        npm run provision -> node --env-file-if-exists=.env src/cli/provision.ts
+
 ## 3 : Database Design
 
     Flags
