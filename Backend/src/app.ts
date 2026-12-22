@@ -7,6 +7,7 @@ import { ZodError } from "zod";
 import { createApiKeyAuth } from "./auth.ts";
 import { AppError, ValidationError, zodIssues } from "./lib/errors.ts";
 import { createApiKeysRouter } from "./routes/api-keys.ts";
+import { createEvaluateRouter } from "./routes/evaluate.ts";
 import { createFlagsRouter } from "./routes/flags.ts";
 
 export interface AppDependencies {
@@ -130,7 +131,8 @@ export function createApp({ logger, prisma }: AppDependencies): Express {
   app.use("/api/v1/api-keys", requireManagementKey);
   app.use("/api/v1/api-keys", createApiKeysRouter(prisma));
   app.use("/api/v1/audit-logs", requireManagementKey);
-  app.post("/api/v1/evaluate", requireEvaluationKey);
+  app.use("/api/v1/evaluate", requireEvaluationKey);
+  app.use("/api/v1/evaluate", createEvaluateRouter(prisma));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));

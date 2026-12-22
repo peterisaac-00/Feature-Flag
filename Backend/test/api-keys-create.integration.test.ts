@@ -115,7 +115,8 @@ describe("M1.6 create API keys", () => {
       .post("/api/v1/evaluate")
       .set("Authorization", `Bearer ${apiKey}`)
       .send({ flagKey: "new-checkout", context: { userId: "user-1042" } })
-      .expect(404);
+      .expect(200)
+      .expect({ flagKey: "new-checkout", enabled: false, reason: "FLAG_NOT_FOUND" });
 
     const wrongRoute = await request(app)
       .get("/api/v1/flags")

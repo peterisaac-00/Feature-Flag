@@ -129,8 +129,12 @@ describe("M1.5 API key authentication", () => {
       .post("/api/v1/evaluate")
       .set("Authorization", `Bearer ${evaluationKey}`)
       .send({ flagKey: "new-checkout", context: { userId: "user-1042" } })
-      .expect(404);
-    expect(evaluationResponse.body.error.code).toBe("not_found");
+      .expect(200);
+    expect(evaluationResponse.body).toEqual({
+      flagKey: "new-checkout",
+      enabled: false,
+      reason: "FLAG_NOT_FOUND",
+    });
   });
 
   it("returns 401 unauthorized for missing, malformed, and unknown keys on every protected route group", async () => {
