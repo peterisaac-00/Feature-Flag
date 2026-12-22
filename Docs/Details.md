@@ -65,8 +65,8 @@
         Plaintext keys are shown exactly once when created or provisioned and are never returned by list or read routes
         Only a SHA-256 hash of each API key is stored in PostgreSQL
         The first Management API key is created out of band by a provisioning CLI (npm run provision) that is not exposed over HTTP
-        POST /api/v1/api-keys creates a key and requires type (management or evaluation); name is optional
-        POST /api/v1/api-keys returns the key metadata plus the plaintext key exactly once
+        POST /api/v1/api-keys creates a key and requires type (management or evaluation); name is optional, is trimmed, must be at most 120 characters when provided, and omitted, null, or blank values become null
+        POST /api/v1/api-keys returns 201 with the key metadata plus the plaintext key exactly once as { id, type, name, createdAt, revokedAt, key }
         GET /api/v1/api-keys lists key metadata, including revoked keys, and never returns the plaintext key or its hash
         POST /api/v1/api-keys/:id/revoke revokes a key; revoked keys are rejected on every later request
         Revoking the last active Management API key is rejected with 409 last_management_key

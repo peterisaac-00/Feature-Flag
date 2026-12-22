@@ -139,3 +139,14 @@ Work completed:
 - Added `Backend/test/auth.integration.test.ts` against a fresh migrated temporary database covering valid Management and Evaluation keys (including attached identity), missing/malformed/unknown keys returning 401 on all protected route groups, revoked keys rejected immediately (including on the wrong route group), wrong-key-type 403 `forbidden_key_type`, hash-only lookup, no plaintext or hash in responses/logs, and 503 `service_unavailable` on lookup failure.
 - Updated `Backend/test/app.test.ts` to pass a Prisma stub to `createApp` for the existing skeleton tests.
 - Verified `npm test` (45 tests passing across 7 files), `npx tsc --noEmit -p tsconfig.json`, and `npm run build`.
+
+## M1.6 — Create API keys ✅
+
+Status: Completed
+
+Work completed:
+- Confirmed the create-key contract with the owner: `POST /api/v1/api-keys` returns `201` with `{ id, type, name, createdAt, revokedAt, key }` (flat key metadata plus the plaintext `ffm_`/`ffe_` value once), and `name` is optional, trimmed, at most 120 characters, with omitted, null, or blank values stored and returned as `null`. Recorded the confirmed contract in `Docs/Details.md`.
+- Added `Backend/src/routes/api-keys.ts` with the strict Zod create schema (`type` required as `management` or `evaluation`, optional `name`, unknown and server-managed fields rejected) and the Management-authenticated `POST /api/v1/api-keys` handler. The handler generates the key, inserts only its SHA-256 hash and metadata, and returns the plaintext once; no audit entry is written.
+- Wired the API-keys router in `Backend/src/app.ts` behind the existing Management key authentication middleware. Listing and revocation remain unimplemented for M3.4.
+- Added integration tests in `Backend/test/api-keys-create.integration.test.ts` covering Management-to-Evaluation issuance, plaintext-once response, hash-only storage, usable issued keys and key-type boundaries, Management key issuance, name normalization and limits, invalid bodies with `details.issues`, 401/403 authentication failures, and 503 handling without leaking plaintext, hashes, or internal details.
+- Verified `npm test` (50 tests passing across 8 files), `npx tsc --noEmit -p tsconfig.json`, and `npm run build`.
