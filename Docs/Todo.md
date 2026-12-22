@@ -103,3 +103,14 @@ Work completed:
 - Added integration tests in `Backend/test/schema.integration.test.ts` (with a temporary-database helper in `Backend/test/helpers/test-database.ts`) covering a clean `prisma migrate deploy`, UUID defaults, rule/condition relations and cascades, foreign-key violations, unique positions and hashes, archived flag key uniqueness, the rollout check constraint, enum enforcement, audit actor/flag links and delete restrictions, and the required indexes.
 - Applied the migration to the local `feature_flag` database with `npm run migrate`; `prisma migrate status` reports the schema up to date.
 - Verified `npm test` (9 tests passing) and `npx tsc --noEmit -p tsconfig.json`. `npm run build` still has no `src/` inputs until the API skeleton arrives in M1.4.
+
+## M1.3 — Provisioning ✅
+
+Status: Completed
+
+Work completed:
+- Added `Backend/src/lib/api-keys.ts` with the shared key helpers: Management keys use `ffm_<base64url(32 random bytes)>`, Evaluation keys use `ffe_<base64url(32 random bytes)>`, and hashing is lowercase SHA-256 hex over the full plaintext key.
+- Added `Backend/src/lib/prisma.ts` (`createPrismaClient` with `@prisma/adapter-pg`) and `Backend/src/provisioning.ts` (`provisionFirstManagementApiKey`). Provisioning runs in one transaction, takes a table lock so concurrent runs cannot both create a first key, refuses when an active Management key already exists, and stores only the hash with `type: management`, no name, and no revoked state.
+- Added the operator-only CLI at `Backend/src/cli/provision.ts`, wired to the locked `npm run provision` script. It loads `DATABASE_URL` from the environment or `Backend/.env`, prints the plaintext key once with the new key id and creation time, never prints the hash, and exits 1 with a generic message (no connection URL or secret) on failure.
+- Added unit tests in `Backend/test/api-keys.test.ts` (formats, 32-byte base64url payload, uniqueness, SHA-256 vector) and integration tests in `Backend/test/provision.integration.test.ts` against a fresh migrated temporary database. The integration tests run the real CLI and cover: one printed `ffm_...` key, stored SHA-256 hash only, no plaintext in the persisted row, no audit entries, hash-lookup usability, refusal on a second run, concurrent provisioning leaving exactly one key, and an unreachable database failing without leaking connection secrets.
+- Verified `npm test` (18 tests passing across 3 files), `npx tsc --noEmit -p tsconfig.json`, `npm run build`, and a manual `npm run provision` run against a fresh temporary migrated database (one key printed, second run refused, temporary database removed afterwards).
