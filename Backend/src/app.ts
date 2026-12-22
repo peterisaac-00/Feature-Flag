@@ -1,12 +1,15 @@
 import { randomUUID } from "node:crypto";
+import type { PrismaClient } from "@prisma/client";
 import express, { type ErrorRequestHandler, type Express, type RequestHandler } from "express";
 import type { Logger } from "pino";
 import { pinoHttp } from "pino-http";
 import { ZodError } from "zod";
+import { createApiKeyAuth } from "./auth.ts";
 import { AppError, ValidationError, zodIssues } from "./lib/errors.ts";
 
 export interface AppDependencies {
   readonly logger: Logger;
+  readonly prisma: PrismaClient;
 }
 
 function isJsonParseError(error: unknown): boolean {
@@ -92,7 +95,7 @@ export const notFoundHandler: RequestHandler = (_req, _res, next) => {
   next(AppError.notFound());
 };
 
-export function createApp({ logger }: AppDependencies): Express {
+export function createApp({ logger, prisma }: AppDependencies): Express {
   const app = express();
   app.disable("x-powered-by");
 
@@ -116,6 +119,15 @@ export function createApp({ logger }: AppDependencies): Express {
     }),
   );
   app.use(express.json());
+
+  const requireManagementKey = createApiKeyAuth(prisma, "management");
+  const requireEvaluationKey = createApiKeyAuth(prisma, "evaluation");
+
+  app.use("/api/v1/flags", requireManagementKey);
+  app.use("/api/v1/api-keys", requireManagementKey);
+  app.use("/api/v1/audit-logs", requireManagementKey);
+  app.post("/api/v1/evaluate", requireEvaluationKey);
+
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));
 

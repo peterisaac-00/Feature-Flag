@@ -18,6 +18,14 @@ export class AppError extends Error {
     this.details = details;
   }
 
+  static unauthorized(message = "Authentication required."): AppError {
+    return new AppError(401, "unauthorized", message);
+  }
+
+  static forbiddenKeyType(message = "API key type is not allowed for this route."): AppError {
+    return new AppError(403, "forbidden_key_type", message);
+  }
+
   static notFound(message = "Resource not found."): AppError {
     return new AppError(404, "not_found", message);
   }

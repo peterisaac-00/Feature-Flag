@@ -127,3 +127,15 @@ Work completed:
 - Added `Backend/src/server-runtime.ts` (`startApiServer`) and `Backend/src/server.ts`: config is validated before any connection, PostgreSQL (`$connect` + `SELECT 1`) and Redis (`connect` + `PING`) must connect before the HTTP server listens, startup failures close opened resources and print safe messages, and resources can be closed cleanly. No routes or evaluation/authentication behavior were added in M1.4.
 - Added tests in `Backend/test/config.test.ts`, `Backend/test/app.test.ts`, and `Backend/test/server.integration.test.ts` covering config defaults/rejections and secret safety, log redaction and pino-http request ids, the error envelope for 404/malformed JSON/AppError/Zod/unexpected errors, live startup against a fresh migrated temporary database and local Redis, unreachable Redis startup failure, and server-entrypoint rejection of bad config.
 - Verified `npm test` (38 tests passing across 6 files), `npx tsc --noEmit -p tsconfig.json`, `npm run build`, and a built-server startup check against the local PostgreSQL and Redis stack returning the envelope for an unknown route.
+
+## M1.5 — Authentication ✅
+
+Status: Completed
+
+Work completed:
+- Added `Backend/src/auth.ts` with `createApiKeyAuth(prisma, expectedType)`: it parses `Authorization: Bearer <key>`, checks the documented `ffm_`/`ffe_` key format, looks up the SHA-256 hash in `api_keys`, rejects missing, malformed, unknown, and revoked keys with 401 `unauthorized`, and rejects a valid key whose stored type does not match the route group with 403 `forbidden_key_type`. On success it attaches the authenticated key id, type, and name to `res.locals` for later handlers and exposes `getAuthenticatedApiKey`.
+- Added `AppError.unauthorized()` and `AppError.forbiddenKeyType()` in `Backend/src/lib/errors.ts`, so authentication failures use the shared `{ "error": { "code", "message", "details" } }` envelope.
+- Wired route-group middleware in `Backend/src/app.ts`: Management keys are required for `/api/v1/flags`, `/api/v1/api-keys`, and `/api/v1/audit-logs`; Evaluation keys are required for `POST /api/v1/evaluate`. Passed the Prisma client into `createApp` and `startApiServer` for hash lookup. No management route handlers, key issuance, flag routes, or evaluation logic were added (reserved for M1.6–M1.8).
+- Added `Backend/test/auth.integration.test.ts` against a fresh migrated temporary database covering valid Management and Evaluation keys (including attached identity), missing/malformed/unknown keys returning 401 on all protected route groups, revoked keys rejected immediately (including on the wrong route group), wrong-key-type 403 `forbidden_key_type`, hash-only lookup, no plaintext or hash in responses/logs, and 503 `service_unavailable` on lookup failure.
+- Updated `Backend/test/app.test.ts` to pass a Prisma stub to `createApp` for the existing skeleton tests.
+- Verified `npm test` (45 tests passing across 7 files), `npx tsc --noEmit -p tsconfig.json`, and `npm run build`.

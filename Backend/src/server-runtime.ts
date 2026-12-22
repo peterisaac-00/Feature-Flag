@@ -82,7 +82,7 @@ export async function startApiServer(
     throw new Error("Redis connection failed", { cause: error });
   }
 
-  const app = createApp({ logger });
+  const app = createApp({ logger, prisma });
   let server: Server;
   try {
     server = await listen(app, config.port);

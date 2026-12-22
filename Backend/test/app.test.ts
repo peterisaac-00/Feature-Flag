@@ -1,3 +1,4 @@
+import type { PrismaClient } from "@prisma/client";
 import express from "express";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
@@ -7,6 +8,7 @@ import { createLogger } from "../src/lib/logger.ts";
 import { AppError, parseWithSchema } from "../src/lib/errors.ts";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PRISMA_STUB = {} as unknown as PrismaClient;
 
 function captureLogger(level: "info" | "silent" = "info"): { logger: ReturnType<typeof createLogger>; lines: string[] } {
   const lines: string[] = [];
@@ -45,7 +47,7 @@ describe("M1.4 logging and error envelope", () => {
 
   it("logs HTTP requests through pino-http with a request id and redacts Authorization", async () => {
     const { logger, lines } = captureLogger();
-    const app = createApp({ logger });
+    const app = createApp({ logger, prisma: PRISMA_STUB });
 
     const response = await request(app)
       .get("/api/v1/unknown")
@@ -70,7 +72,7 @@ describe("M1.4 logging and error envelope", () => {
 
   it("returns 404 not_found in the envelope for unknown routes", async () => {
     const { logger } = captureLogger("silent");
-    const app = createApp({ logger });
+    const app = createApp({ logger, prisma: PRISMA_STUB });
 
     const response = await request(app).get("/not-a-route").expect(404);
 
@@ -85,7 +87,7 @@ describe("M1.4 logging and error envelope", () => {
 
   it("returns 400 validation_error in the envelope for malformed JSON", async () => {
     const { logger } = captureLogger("silent");
-    const app = createApp({ logger });
+    const app = createApp({ logger, prisma: PRISMA_STUB });
 
     const response = await request(app)
       .post("/api/v1/anything")
