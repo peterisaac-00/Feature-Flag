@@ -14,7 +14,8 @@
     "build": "tsc -p tsconfig.build.json",
     "test": "vitest run",
     "migrate": "prisma migrate deploy",
-    "provision": "node --env-file-if-exists=.env src/cli/provision.ts"
+    "provision": "node --env-file-if-exists=.env src/cli/provision.ts",
+    "demo": "node --env-file-if-exists=.env src/cli/m1-demo.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

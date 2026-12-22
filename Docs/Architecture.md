@@ -47,6 +47,7 @@ This document records the languages, tools, database design, API routes, evaluat
         npm test          -> vitest run
         npm run migrate   -> prisma migrate deploy
         npm run provision -> node --env-file-if-exists=.env src/cli/provision.ts
+        npm run demo      -> node --env-file-if-exists=.env src/cli/m1-demo.ts (M1 slice demo)
 
 ## 3 : Database Design
 

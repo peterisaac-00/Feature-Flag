@@ -175,3 +175,13 @@ Work completed:
 - Added unit tests in `Backend/test/evaluation.test.ts` (fixed bucket vectors, determinism/range/flag independence, 0%/100% catch-all edges, partial-rollout thresholds, no-match, and operator semantics) and integration tests in `Backend/test/evaluate.integration.test.ts` (catch-all 100% and 0% through flag creation + evaluation, response redaction, unknown/archived/no-match decisions, boundary-valid bodies, invalid-body paths and messages, and Evaluation-key authentication boundaries including management/revoked keys).
 - Left `DEFAULT` fallback for invalid stored configuration/unexpected evaluation errors and the full M2 decision-matrix and rollout test suite to M2.4/M2.3; no Redis cache, Pub/Sub, or management routes were added.
 - Verified `npm test` (70 tests passing across 11 files), `npx tsc --noEmit -p tsconfig.json`, and `npm run build`.
+
+## M1.9 — Slice tests and demo ✅
+
+Status: Completed
+
+Work completed:
+- Added `Backend/test/m1-slice.integration.test.ts` against a fresh migrated temporary database. It runs the real provisioning CLI, starts the API server against PostgreSQL and Redis, issues an Evaluation key with the provisioned Management key, creates catch-all flags at 100% and 0% rollout, and evaluates `user-1042` over HTTP. It asserts the provisioned and issued keys are stored only as hashes, both flag creations commit audit entries, the 100% flag returns `enabled: true` with `RULE_MATCH`, and the 0% flag returns `enabled: false` with `ROLLOUT_EXCLUDED`.
+- Added the short runnable demo at `Backend/src/cli/m1-demo.ts`, wired to `npm run demo`. It loads `Backend/.env`, creates and migrates an isolated temporary database, provisions the first Management key through the real CLI, starts the API server on a free port, issues an Evaluation key, creates and evaluates the 100% and 0% catch-all flags, prints each decision, and cleans up the server and temporary database. Plaintext keys are not printed.
+- Recorded `npm run demo` in `Docs/Architecture.md`.
+- Verified `npm test` (71 tests passing across 12 files), `npx tsc --noEmit -p tsconfig.json`, `npm run build`, and `npm run demo` (100% flag decision `RULE_MATCH`, 0% flag decision `ROLLOUT_EXCLUDED`).
