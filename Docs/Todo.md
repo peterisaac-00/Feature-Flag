@@ -150,3 +150,15 @@ Work completed:
 - Wired the API-keys router in `Backend/src/app.ts` behind the existing Management key authentication middleware. Listing and revocation remain unimplemented for M3.4.
 - Added integration tests in `Backend/test/api-keys-create.integration.test.ts` covering Management-to-Evaluation issuance, plaintext-once response, hash-only storage, usable issued keys and key-type boundaries, Management key issuance, name normalization and limits, invalid bodies with `details.issues`, 401/403 authentication failures, and 503 handling without leaking plaintext, hashes, or internal details.
 - Verified `npm test` (50 tests passing across 8 files), `npx tsc --noEmit -p tsconfig.json`, and `npm run build`.
+
+## M1.7 — Create and read flag ✅
+
+Status: Completed
+
+Work completed:
+- Added `Backend/src/routes/flags.ts` with strict Zod validation for `POST /api/v1/flags`: required `key` (1–64 characters, `^[a-z][a-z0-9_-]{0,63}$`), required boolean `defaultValue`, optional trimmed `name` (max 120), optional `description` (max 500), integer `rolloutPercentage` defaulting to 0 within 0–100, and `rules` defaulting to `[]` (max 50 rules, each with 0–20 conditions). Conditions validate `attribute`, `operator`, and `values` per the documented limits (`equals`/`not_equals` exactly one value; `in`/`not_in` 1–50 values; values 1–256 characters); unknown and server-managed fields are rejected.
+- `POST /api/v1/flags` creates the flag with ordered rule and condition positions in one PostgreSQL transaction and writes its `created` audit entry in the same transaction. The audit entry stores actor id/name, flag id/key, action `created`, and `from`/`to` changes (with `from: null`) for `name`, `description`, `defaultValue`, `rolloutPercentage`, and `rules`. The response is `201` with the flag object including server-generated rule ids, timestamps, and `archivedAt: null`. A duplicate flag key returns 400 `validation_error` with a `key` issue and writes no audit entry.
+- Added `GET /api/v1/flags/:id` returning active or archived flags with ordered rules and conditions, and 404 `not_found` for unknown or malformed ids. Wired both routes in `Backend/src/app.ts` behind the existing Management key authentication middleware.
+- Added integration tests in `Backend/test/flags-create-read.integration.test.ts` covering default creation and audit atomicity, full metadata/rule/condition creation and ordering, active/archived reads and 404s, duplicate keys, validation limits and `details.issues` paths, name/description boundaries, 401/403/revoked-key boundaries, and trigger-injected rollback tests proving a failed audit insert rolls back the flag and a failed flag write leaves no audit entry.
+- `PATCH /api/v1/flags/:id` (including immutable `key` rejection) remains scheduled for M3.2; no update route was added in M1.7.
+- Verified `npm test` (59 tests passing across 9 files), `npx tsc --noEmit -p tsconfig.json`, and `npm run build`.

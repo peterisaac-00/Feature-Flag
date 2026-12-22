@@ -7,6 +7,7 @@ import { ZodError } from "zod";
 import { createApiKeyAuth } from "./auth.ts";
 import { AppError, ValidationError, zodIssues } from "./lib/errors.ts";
 import { createApiKeysRouter } from "./routes/api-keys.ts";
+import { createFlagsRouter } from "./routes/flags.ts";
 
 export interface AppDependencies {
   readonly logger: Logger;
@@ -125,6 +126,7 @@ export function createApp({ logger, prisma }: AppDependencies): Express {
   const requireEvaluationKey = createApiKeyAuth(prisma, "evaluation");
 
   app.use("/api/v1/flags", requireManagementKey);
+  app.use("/api/v1/flags", createFlagsRouter(prisma));
   app.use("/api/v1/api-keys", requireManagementKey);
   app.use("/api/v1/api-keys", createApiKeysRouter(prisma));
   app.use("/api/v1/audit-logs", requireManagementKey);
