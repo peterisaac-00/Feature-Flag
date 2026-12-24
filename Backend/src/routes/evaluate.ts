@@ -1,11 +1,8 @@
 import type { PrismaClient } from "@prisma/client";
 import { Router } from "express";
+import type { Logger } from "pino";
 import { z } from "zod";
-import {
-  evaluateActiveFlag,
-  type EvaluatableFlag,
-  type EvaluationDecision,
-} from "../evaluation.ts";
+import { evaluateFlagWithFallback, type EvaluationDecision } from "../evaluation.ts";
 import { parseWithSchema } from "../lib/errors.ts";
 
 const FLAG_KEY_MAX_LENGTH = 64;
@@ -96,7 +93,7 @@ const EVALUATION_FLAG_INCLUDE = {
   },
 } as const;
 
-export function createEvaluateRouter(prisma: PrismaClient): Router {
+export function createEvaluateRouter(prisma: PrismaClient, logger: Logger): Router {
   const router = Router();
 
   router.post("/", async (req, res, next) => {
@@ -114,19 +111,18 @@ export function createEvaluateRouter(prisma: PrismaClient): Router {
       } else if (flag.archivedAt !== null) {
         decision = { flagKey: body.flagKey, enabled: false, reason: "FLAG_ARCHIVED" };
       } else {
-        const evaluatableFlag: EvaluatableFlag = {
-          key: flag.key,
-          defaultValue: flag.defaultValue,
-          rolloutPercentage: flag.rolloutPercentage,
-          rules: flag.rules.map((rule) => ({
-            conditions: rule.conditions.map((condition) => ({
-              attribute: condition.attribute,
-              operator: condition.operator,
-              values: condition.values,
-            })),
-          })),
-        };
-        decision = evaluateActiveFlag(evaluatableFlag, body.context, body.flagKey);
+        const outcome = evaluateFlagWithFallback(flag, body.context, body.flagKey);
+        if (outcome.failure !== null) {
+          logger.error(
+            {
+              flagId: flag.id,
+              flagKey: flag.key,
+              errorClass: outcome.failure.errorClass,
+            },
+            "Flag evaluation failed; returning defaultValue.",
+          );
+        }
+        decision = outcome.decision;
       }
 
       res.status(200).json(decision);

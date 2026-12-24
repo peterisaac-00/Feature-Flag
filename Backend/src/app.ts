@@ -132,7 +132,7 @@ export function createApp({ logger, prisma }: AppDependencies): Express {
   app.use("/api/v1/api-keys", createApiKeysRouter(prisma));
   app.use("/api/v1/audit-logs", requireManagementKey);
   app.use("/api/v1/evaluate", requireEvaluationKey);
-  app.use("/api/v1/evaluate", createEvaluateRouter(prisma));
+  app.use("/api/v1/evaluate", createEvaluateRouter(prisma, logger));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));
