@@ -185,3 +185,13 @@ Work completed:
 - Added the short runnable demo at `Backend/src/cli/m1-demo.ts`, wired to `npm run demo`. It loads `Backend/.env`, creates and migrates an isolated temporary database, provisions the first Management key through the real CLI, starts the API server on a free port, issues an Evaluation key, creates and evaluates the 100% and 0% catch-all flags, prints each decision, and cleans up the server and temporary database. Plaintext keys are not printed.
 - Recorded `npm run demo` in `Docs/Architecture.md`.
 - Verified `npm test` (71 tests passing across 12 files), `npx tsc --noEmit -p tsconfig.json`, `npm run build`, and `npm run demo` (100% flag decision `RULE_MATCH`, 0% flag decision `ROLLOUT_EXCLUDED`).
+
+## M2.1 — Targeting rule engine ✅
+
+Status: Completed
+
+Work completed:
+- Refactored `Backend/src/evaluation.ts` so rule resolution is explicit: `firstMatchingRuleIndex` walks rules in array order, returns the first matching rule index, and stops without evaluating later rules; `evaluateActiveFlag` uses it and returns Off with `NO_RULE_MATCH` when no rule matches.
+- Preserved the documented operator semantics in `ruleMatches`: all conditions are ANDed, empty `conditions` is a catch-all, `equals`/`not_equals` compare exactly one value, `in`/`not_in` test exact membership, comparisons are case-sensitive, and a missing context attribute fails every operator including `not_equals` and `not_in` (inherited object properties do not count as present).
+- Added `Backend/test/targeting-rules.test.ts` with 12 unit tests covering each operator (`equals`, `not_equals`, `in`, `not_in`) for matches and non-matches, case sensitivity, AND across multiple conditions, catch-all rules, missing attributes for every operator, rule order, first-match precedence with later rules never read, no-match decisions regardless of `defaultValue` or rollout percentage, and eligibility entering rollout.
+- Verified `npm test` (83 tests passing across 13 files), `npx tsc --noEmit -p tsconfig.json`, and `npm run build`.

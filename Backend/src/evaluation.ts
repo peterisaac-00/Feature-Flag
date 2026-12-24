@@ -69,13 +69,26 @@ export function ruleMatches(rule: EvaluationRule, context: EvaluationContext): b
   return rule.conditions.every((condition) => conditionMatches(condition, context));
 }
 
+export function firstMatchingRuleIndex(
+  rules: readonly EvaluationRule[],
+  context: EvaluationContext,
+): number {
+  let index = 0;
+  for (const rule of rules) {
+    if (ruleMatches(rule, context)) {
+      return index;
+    }
+    index += 1;
+  }
+  return -1;
+}
+
 export function evaluateActiveFlag(
   flag: EvaluatableFlag,
   context: EvaluationContext,
   flagKey: string = flag.key,
 ): EvaluationDecision {
-  const eligible = flag.rules.some((rule) => ruleMatches(rule, context));
-  if (!eligible) {
+  if (firstMatchingRuleIndex(flag.rules, context) === -1) {
     return { flagKey, enabled: false, reason: "NO_RULE_MATCH" };
   }
 
