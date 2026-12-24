@@ -236,3 +236,14 @@ Work completed:
 - Added unit tests in `Backend/test/evaluation-api-contract.test.ts` proving `evaluateFlagWithFallback` returns synchronous decisions (not promises) for both successful and fallback paths with no `fetch`, HTTP/HTTPS request, timer, interval, immediate, or microtask calls.
 - Added integration tests in `Backend/test/evaluation-api-contract.integration.test.ts` covering: valid evaluation response shape, status codes, headers, and absence of rules, conditions, rollout, defaults, descriptions, internal ids, API keys, hashes, audit data, and context values/keys; invalid bodies (every documented validation class plus malformed JSON) returning 400 `validation_error` with `details.issues` and never calling `prisma.flag.findUnique`; authentication precedence (401/403) before validation or flag lookup; failure log content with only `flagId`, `flagKey`, and `errorClass` plus redacted request logs; and a successful evaluation making only the authentication key read and one flag read, with no outbound `fetch`, no flag or key writes, no audit entry creation, and no context values or keys in logs.
 - Verified `npm test` (145 tests passing across 19 files), `npx tsc --noEmit -p tsconfig.json`, and `npm run build`.
+
+## M2.6 — Slice tests and demo ✅
+
+Status: Completed
+
+Work completed:
+- Added `Backend/test/m2-slice.integration.test.ts` against a fresh migrated temporary database. It provisions the first Management key through the real CLI, starts the API server against PostgreSQL and Redis, issues an Evaluation key over HTTP, and evaluates the full M2 decision surface.
+- Covered the worked example (`new-checkout`, `defaultValue: false`, 10% rollout, DE/FR rule, and catch-all rule) for DE and US users inside and outside the rollout: `user-33` (bucket 283) returns `RULE_MATCH` through either rule, while `user-1042` (bucket 2742) returns `ROLLOUT_EXCLUDED` through either rule.
+- Covered `NO_RULE_MATCH` with a `defaultValue: true` flag that has no rules and 100% rollout, `FLAG_NOT_FOUND` for an unknown key, `FLAG_ARCHIVED` for a seeded archived flag with `defaultValue: true`, and `DEFAULT` with both `defaultValue: true` and `false` for seeded invalid stored configurations. Asserted HTTP 200, exact response keys, and no error, stack, context, or secret data in fallback responses.
+- Added `Backend/src/cli/m2-demo.ts`, wired to `npm run demo`, showing the worked example, `RULE_MATCH`, `ROLLOUT_EXCLUDED`, `NO_RULE_MATCH`, `DEFAULT` for both default values, `FLAG_NOT_FOUND`, and the seeded `FLAG_ARCHIVED` row. Extracted shared demo setup into `Backend/src/cli/demo-support.ts` and kept the M1 demo working on top of it. Updated `Docs/Architecture.md` to record the new `npm run demo` target.
+- Verified `npm test` (148 tests passing across 20 files), `npx tsc --noEmit -p tsconfig.json`, `npm run build`, `npm run demo`, and the M1 demo script.
